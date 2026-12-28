@@ -1,0 +1,29 @@
+name: Lab
+on:
+  push:
+    paths: ['lab/run-list.txt']
+permissions:
+  contents: read
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      cases: ${{ steps.list.outputs.cases }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: list
+        run: echo "cases=$(grep -v '^#' lab/run-list.txt | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
+  case:
+    needs: list
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-11-arm, windows-latest]
+        case: ${{ fromJSON(needs.list.outputs.cases) }}
+    name: ${{ matrix.case }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./lab/run-case.ps1 -Case '${{ matrix.case }}'
+        shell: powershell
