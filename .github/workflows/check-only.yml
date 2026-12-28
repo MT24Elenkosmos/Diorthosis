@@ -1,0 +1,27 @@
+name: Check only
+on:
+  push:
+    paths: ['check-all.ps1', 'Check-Only.cmd']
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-11-arm, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      # French formats, a folder with a space and an accent in its name, and the settings compared before and after.
+      - shell: powershell
+        run: |
+          Set-Culture fr-FR
+          $here = "C:\Mes outils $([char]0xE9)t$([char]0xE9)"
+          Copy-Item $PWD $here -Recurse
+          ./lab/state.ps1 | Sort-Object > before.txt
+          cmd /c "`"$here\Check-Only.cmd`" < nul"
+          ./lab/state.ps1 | Sort-Object > after.txt
+          'changed settings:'; Compare-Object (Get-Content before.txt) (Get-Content after.txt) | Format-Table -AutoSize
+          'report file:'; Get-Content "$here\report.txt"
