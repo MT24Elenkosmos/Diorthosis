@@ -3,7 +3,7 @@ param([Parameter(Mandatory)][string]$Case)
 $ErrorActionPreference = 'Stop'
 if (-not $env:GITHUB_ACTIONS) { throw 'This script breaks Windows on purpose. It runs only on a GitHub test machine.' }
 
-function Start-Fresh([string]$file, [string]$more) { powershell -NoProfile -ExecutionPolicy Bypass -Command "& '$file' $more" 2>&1 }
+function Start-Fresh([string]$file, [string]$more) { $ErrorActionPreference = 'Continue'; powershell -NoProfile -ExecutionPolicy Bypass -Command "& '$file' $more" 2>&1 }
 function Get-Judgement { (Start-Fresh "$PSScriptRoot\judge.ps1" | Out-String).Trim() -split "`n" | Select-Object -Last 1 | ConvertFrom-Json }
 function Get-State { @(Start-Fresh "$PSScriptRoot\state.ps1" | ForEach-Object { "$_" } | Sort-Object -Unique) }
 function Read-Tag([string]$tag) { if ((Get-Content $Case -Raw) -match "(?m)^# ${tag}: *(.+?)\s*$") { $Matches[1] } }
