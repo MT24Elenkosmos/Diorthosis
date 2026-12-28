@@ -1,0 +1,50 @@
+name: Probe
+on:
+  push:
+    branches: [printer-button]
+permissions:
+  contents: read
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - name: Machine
+        run: |
+          $PSVersionTable.PSVersion.ToString()
+          (Get-CimInstance Win32_OperatingSystem).Caption
+          Get-CimInstance Win32_Service -Filter "Name='Spooler'" | Format-List Name,State,StartMode
+      - name: Printers
+        continue-on-error: true
+        run: |
+          Set-Service Spooler -StartupType Automatic; Start-Service Spooler
+          Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus -Auto
+          Get-PrinterDriver | Format-Table Name -Auto
+      - name: Working printer that writes to a file
+        continue-on-error: true
+        run: |
+          Add-PrinterDriver -Name 'Generic / Text Only'
+          Add-PrinterPort -Name 'C:\lab-out.prn'
+          Add-Printer -Name 'LabGood' -DriverName 'Generic / Text Only' -PortName 'C:\lab-out.prn'
+          'hello from the lab' | Out-Printer -Name 'LabGood'
+          Start-Sleep 8
+          Get-Item 'C:\lab-out.prn' | Format-List FullName,Length
+          Get-PrintJob -PrinterName LabGood | Format-List *
+      - name: Broken printer that never answers
+        continue-on-error: true
+        run: |
+          Add-PrinterPort -Name 'LabDead' -PrinterHostAddress '192.0.2.1'
+          Add-Printer -Name 'LabBad' -DriverName 'Generic / Text Only' -PortName 'LabDead'
+          'stuck' | Out-Printer -Name 'LabBad'
+          foreach ($i in 1..8) { Start-Sleep 10; Get-PrintJob -PrinterName LabBad | ForEach-Object { "$($i*10)s  $($_.Id)  $($_.JobStatus)  $($_.SubmittedTime)" } }
+          Get-ChildItem $env:SystemRoot\System32\spool\PRINTERS | Format-Table Name,Length
+          'remove:'; Get-PrintJob -PrinterName LabBad | Remove-PrintJob
+          foreach ($i in 1..6) { Start-Sleep 5; "after $($i*5)s: " + (@(Get-PrintJob -PrinterName LabBad) | ForEach-Object { $_.JobStatus }) }
+          Get-ChildItem $env:SystemRoot\System32\spool\PRINTERS | Format-Table Name,Length
