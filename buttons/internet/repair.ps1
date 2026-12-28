@@ -49,6 +49,17 @@ while ($true) {
                 Remove-ItemProperty $key -Name AutoConfigURL -ErrorAction SilentlyContinue
             }
         }
+        'FirewallRule' {
+            foreach ($name in $found.Items) {
+                if ($PSCmdlet.ShouldProcess("firewall rule '$((Get-NetFirewallRule -Name $name).DisplayName)'", 'Switch off')) { Disable-NetFirewallRule -Name $name }
+            }
+        }
+        'NamePolicy' {
+            foreach ($name in $found.Items) {
+                if ($PSCmdlet.ShouldProcess("name rule for $((Get-DnsClientNrptRule -Name $name).Namespace)", 'Delete')) { Remove-DnsClientNrptRule -Name $name -Force }
+            }
+            Clear-DnsClientCache
+        }
         'NameServerByHand' {
             foreach ($name in $found.Items) {
                 if ($PSCmdlet.ShouldProcess($name, 'Get the name server automatically')) {

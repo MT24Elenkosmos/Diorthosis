@@ -2,13 +2,16 @@ lab/faults/clock-hour-ahead.ps1
 lab/faults/clock-service-off.ps1
 lab/faults/clock-years-back.ps1
 lab/faults/healthy-dns-by-hand.ps1
+lab/faults/healthy-firewall-rule.ps1
 lab/faults/healthy-other-hosts-line.ps1
 lab/faults/healthy-printer-paused-empty.ps1
 lab/faults/healthy-untouched.ps1
 lab/faults/internet-adapter-off.ps1
 lab/faults/internet-address-by-hand.ps1
 lab/faults/internet-dns-by-hand.ps1
+lab/faults/internet-firewall-rule.ps1
 lab/faults/internet-hosts.ps1
+lab/faults/internet-name-policy.ps1
 lab/faults/internet-proxy-and-dns.ps1
 lab/faults/internet-proxy.ps1
 lab/faults/printer-disabled.ps1

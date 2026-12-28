@@ -13,12 +13,16 @@ while ($true) {
 
     switch ($found.Cause) {
         'ServiceStopped' {
-            if ($PSCmdlet.ShouldProcess('Windows print service', 'Start')) { Start-Service Spooler }
+            if ($PSCmdlet.ShouldProcess('Windows print service', 'Start')) {
+                Start-Service Spooler
+                Start-Sleep 5   # the waiting pages need a few seconds to come back
+            }
         }
         'ServiceDisabled' {
             if ($PSCmdlet.ShouldProcess('Windows print service', 'Turn on and start')) {
                 Set-Service Spooler -StartupType Automatic
                 Start-Service Spooler
+                Start-Sleep 5
             }
         }
         'PrinterPaused' {
