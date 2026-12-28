@@ -2,8 +2,10 @@
 $ErrorActionPreference = 'SilentlyContinue'
 Get-CimInstance Win32_Service | Where-Object { $_.Name -notlike '*_*' } | ForEach-Object { "service $($_.Name) $($_.StartMode)" }
 'Spooler', 'Audiosrv', 'AudioEndpointBuilder' | ForEach-Object { "running $_ $((Get-Service $_).Status)" }
-Get-CimInstance Win32_Printer | ForEach-Object { "printer $($_.Name) port=$($_.PortName) paused=$($_.PrinterState -band 1) offline=$($_.WorkOffline) default=$($_.Default)" }
-Get-CimInstance Win32_PrintJob | ForEach-Object { "page $($_.Name)" }
+# From the registry, because it can also be read while the print service is off. Attributes hold the default and offline marks.
+Get-ChildItem 'HKLM:\SYSTEM\CurrentControlSet\Control\Print\Printers' | ForEach-Object { $printer = Get-ItemProperty $_.PSPath
+    "printer $($_.PSChildName) port=$($printer.Port)"; "printer $($_.PSChildName) marks=$($printer.Attributes)"; "printer $($_.PSChildName) hours=$($printer.StartTime)-$($printer.UntilTime)" }
+"printer by default=$((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Windows').Device)"
 Get-NetAdapter -Physical | ForEach-Object { "adapter $($_.Name) admin=$([int]$_.InterfaceAdminStatus)"
     $key = Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\$($_.InterfaceGuid)"
     "address $($_.Name) dhcp=$($key.EnableDHCP) dns=$($key.NameServer)" }

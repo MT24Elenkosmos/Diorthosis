@@ -23,7 +23,7 @@ $hosts = [IO.File]::ReadAllBytes("$env:SystemRoot\System32\drivers\etc\hosts")
 Stop-Service vmictimesync -Force -ErrorAction SilentlyContinue
 
 $start = Get-Judgement; $stateStart = Get-State
-$breakLog = Start-Fresh (Resolve-Path $Case) | Out-String
+$breakLog = Start-Fresh (Resolve-Path $Case) "; 'CASE READY'" | Out-String   # these words are missing when the case itself failed
 $broken = Get-Judgement; $stateBroken = Get-State
 $mark = (Get-WinEvent -LogName System -MaxEvents 1).RecordId
 
