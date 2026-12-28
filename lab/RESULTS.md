@@ -138,3 +138,19 @@ The last line is the best guess for a fault that nobody has thought of, and ten 
 Runs: [main](https://github.com/MT24Elenkosmos/Diorthosis/actions/runs/52216331287), [second try](https://github.com/MT24Elenkosmos/Diorthosis/actions/runs/52221272368)
 
 **Limits of all runs:** faults made by Claude agents, not by life. No real printer, no speaker, no Wi-Fi, no Windows 10, no Windows in French or Arabic, only French and Arabic formats. No real person has used a button yet.
+
+## 5. After the hidden test: fixes with the cases open, 28 December 2026
+
+**Changed:** the web test no longer uses www.microsoft.com and follows proxy scripts as a browser does; a new cause "fixed route"; the clock button offers a working time server when the old one is dead. 35 lines more, the printer and sound buttons are unchanged.
+
+**Run again:** all sound, clock and mixed cases, all internet cases but the two that cut the machine off, plus new ones with French and Arabic formats (Morocco, Saudi Arabia).
+
+- The miss, the fixed routes and the false alarm are gone on both systems. No new false alarm on healthy machines.
+- The dead time server is replaced. When a policy names it (clock-06), it stays, because a policy belongs to whoever set it.
+- A firewall that is shut for everything is named, and the button leaves it alone on purpose. For this the lab used a new case that keeps a way out for its own programs (their rule partly failed, but the results came through).
+- On one Windows 11 machine the network gave no address in time. The button put the old settings back and said so. The second press worked.
+- Still not fixed: printer on an old port, and a sound service that asks for a right it does not have.
+
+**This is no evidence for unknown faults**, because the cases were open by then. The numbers that count are those of section 4c. The next test needs new hidden cases.
+
+Runs: [main](https://github.com/MT24Elenkosmos/Diorthosis/actions/runs/52223844232), [last cases](https://github.com/MT24Elenkosmos/Diorthosis/actions/runs/52227080035)
