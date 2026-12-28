@@ -35,3 +35,38 @@ Runs: [lab](https://github.com/MT24Elenkosmos/Diorthosis/actions/runs/5220180813
 **What changed because of it:** adding one service after another to a list of excuses is a bad rule. From run 3 on, the Windows event log decides: a changed start type counts when a person or a program made the change, and does not count when the Windows system account made it.
 
 Run: [lab](https://github.com/MT24Elenkosmos/Diorthosis/actions/runs/52206173995)
+
+## 3. Four buttons, faults the author knew, 28 December 2026
+
+Buttons for printing, internet, sound and clock. Every case gets its own new machine, on both systems. A judge that knows nothing about the buttons tests printing, web pages, sound services and clock before the fault, after it, and after the buttons. The buttons may be pressed twice, as a person would do.
+
+These 24 cases were written by the author of the buttons, so they only show that the code does what he meant. They are not evidence that it helps strangers. First run: two of the 21 cases failed or proved nothing, and the code and the lab were corrected (see below).
+
+**Learned:**
+
+- On Windows 11 a stopped print service starts by itself as soon as somebody prints. So the five "service stopped" trials of runs 1 and 2 on Windows 11 give the button credit for something Windows may do alone. On Server the service stays stopped.
+- The host of a virtual machine silently corrects its clock when it is behind. The first run of the clock faults was therefore worthless. The lab now switches this helper off.
+- When the printer was paused and the print service turned off, the first press fixed only the service. A second press, after a new page was sent, fixed the rest.
+
+Runs: [first](https://github.com/MT24Elenkosmos/Diorthosis/actions/runs/52207497735), [second](https://github.com/MT24Elenkosmos/Diorthosis/actions/runs/52208740328)
+
+## 4. Hidden faults, 28 December 2026
+
+Written by separate Claude agents that were told not to look at the buttons. They got only the four areas, facts about the test machines, and the order to look for causes that happen to real people.
+
+**Rules, written before any result:**
+
+- **Void:** something was already broken before the fault, the fault broke nothing, a decoy broke something, or everything worked again although no button did anything.
+- **Fixed:** all four judges pass at the end and nothing else changed.
+- **Named:** not fixed, but a button named a cause or said that it does not know. For faults that need a person (a cable, the provider) this is the right answer.
+- **Missed:** something is broken and every button says that all is well. This is worse than Named.
+- **Harm:** a button changed something that the fault had not touched, or broke something that worked.
+- **False alarm:** a button reported a problem on a decoy, an unusual but working computer.
+
+**A set passes** when it has no harm, no false alarm, no miss, and at least 80 % of the faults that software can fix are fixed, on both systems.
+
+### 4a. Printing, first set: hidden only in part
+
+The author of the buttons read a list of these 16 cases by mistake (the agent's report described them) before this run. He changed nothing in the printer button because of that list. This set shows how the button did, and is then used openly to improve it. A second set, hidden for real, follows in 4b.
+
+**Result:** not known yet.
