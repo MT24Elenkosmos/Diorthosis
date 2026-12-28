@@ -25,4 +25,13 @@ Runs: [lab](https://github.com/MT24Elenkosmos/Diorthosis/actions/runs/5220180813
 
 **Rule, written before the run:** the same as run 1, except that a change to the start type of BITS no longer counts. Mohammed Tahri approved this change after seeing run 1 and its control machine. Run 1 stays recorded as a fail.
 
-**Result:** not known yet.
+| Machine | Faults fixed | Healthy left alone | Verdict |
+|---|---|---|---|
+| Windows 11 Enterprise 25H2 (arm64) | 13 of 15 | 5 of 5 | **Fail** |
+| Windows Server 2025 (x64) | 15 of 15 | 5 of 5 | **Pass** |
+
+**The failure (Windows 11, trials 3 and 4):** printing was fixed both times, but the start type of the IsolationSession service went from manual to automatic in one trial and back in the next. The button never touches it. Windows probably did this by itself, but nothing in this run proves it, and the rule excused only BITS.
+
+**What changed because of it:** adding one service after another to a list of excuses is a bad rule. From run 3 on, the Windows event log decides: a changed start type counts when a person or a program made the change, and does not count when the Windows system account made it.
+
+Run: [lab](https://github.com/MT24Elenkosmos/Diorthosis/actions/runs/52206173995)
