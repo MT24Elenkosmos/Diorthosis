@@ -101,4 +101,40 @@ Checked in the lab: with the answers "n" and Enter nothing changed, with "y" the
 
 **One addition to the rules, before the run:** a network adapter that appears during a test does not count as Harm unless a network button was pressed. The virtual machines sometimes get a second adapter from their host. This happened in a known printing case.
 
-**Result:** not known yet.
+**Result.** Both systems gave the same verdict for every case, so the table counts cases, not machines.
+
+| Area | Faults software can fix | Fixed | Named, not fixed | Missed | No result |
+|---|---|---|---|---|---|
+| Printing, second set | 9 | 8 | 1 | 0 | 0 |
+| Internet | 11 | 8 | 1 | **1** | 1 |
+| Sound | 4 | 3 | 1 | 0 | 0 |
+| Clock | 6 | 6 | 0 | 0 | 0 |
+| Two areas at once | 3 | 3 | 0 | 0 | 0 |
+| **All** | **33** | **28** | **3** | **1** | **1** |
+
+The three faults that need a person (a printer that is off, a dead provider, a dead site) were all named correctly, one of them on Windows 11 only: the Server machine lost contact. Harm: none. False alarms: 1 of 16 decoys.
+
+**Verdict by the rules:** printing **passes**. Internet **fails**, because of one miss. Sound, clock and mixed **fail**, because of the false alarm below.
+
+**How much of this is new?** The keeper sorted the cases by comparing them with the author's own known faults.
+
+| | Fixed |
+|---|---|
+| Nearly the same cause as a known fault | 11 of 11 |
+| Known causes in a new mix | 6 of 6 |
+| New to the known faults, with a result | 11 of 15 |
+| Of these: causes that were also not in the open first printing set | **7 of 10** |
+
+The last line is the best guess for a fault that nobody has thought of, and ten cases are few.
+
+**What went wrong:**
+
+1. **The false alarm (decoy-clock-03, French formats).** The button said that www.microsoft.com does not open. That site refuses programs on a Windows with French or Arabic (Morocco) formats. The lab's judge made the same mistake, so by the letter the case is void. It is counted as a false alarm, because the first users will have exactly such computers.
+2. **The miss (internet-10).** A proxy script left by adware sent every browser to a dead proxy. The button opened pages past the script and said that all was well.
+3. **Named, not fixed:** a printer on an old port (printer2-06), fixed routes left by a VPN (internet-13), a sound service that asks for a right it does not have (sound-04).
+4. **Fixed, but the cause stays:** in 4 of the 6 clock cases the clock is right again, but Windows still has a dead or missing time server, so it will drift again.
+5. **No result (internet-07, internet-09 on Server):** the fault cuts the machine off, and GitHub drops a machine that is silent for too long. Two tries each.
+
+Runs: [main](https://github.com/MT24Elenkosmos/Diorthosis/actions/runs/52216331287), [second try](https://github.com/MT24Elenkosmos/Diorthosis/actions/runs/52221272368)
+
+**Limits of all runs:** faults made by Claude agents, not by life. No real printer, no speaker, no Wi-Fi, no Windows 10, no Windows in French or Arabic, only French and Arabic formats. No real person has used a button yet.
