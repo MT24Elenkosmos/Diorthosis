@@ -10,41 +10,52 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-latest, windows-11-arm]
+        case: [port-moves-back, hung-then-restarted, damaged-file]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     defaults:
       run:
         shell: powershell
     steps:
-      - name: Machine
-        run: |
-          $PSVersionTable.PSVersion.ToString()
-          (Get-CimInstance Win32_OperatingSystem).Caption
-          Get-CimInstance Win32_Service -Filter "Name='Spooler'" | Format-List Name,State,StartMode
-      - name: Printers
+      - name: Probe
         continue-on-error: true
         run: |
-          Set-Service Spooler -StartupType Automatic; Start-Service Spooler
-          Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus -Auto
-          Get-PrinterDriver | Format-Table Name -Auto
-      - name: Working printer that writes to a file
-        continue-on-error: true
-        run: |
-          Add-PrinterDriver -Name 'Generic / Text Only'
-          Add-PrinterPort -Name 'C:\lab-out.prn'
-          Add-Printer -Name 'LabGood' -DriverName 'Generic / Text Only' -PortName 'C:\lab-out.prn'
-          'hello from the lab' | Out-Printer -Name 'LabGood'
-          Start-Sleep 8
-          Get-Item 'C:\lab-out.prn' | Format-List FullName,Length
-          Get-PrintJob -PrinterName LabGood | Format-List *
-      - name: Broken printer that never answers
-        continue-on-error: true
-        run: |
-          Add-PrinterPort -Name 'LabDead' -PrinterHostAddress '192.0.2.1'
-          Add-Printer -Name 'LabBad' -DriverName 'Generic / Text Only' -PortName 'LabDead'
-          'stuck' | Out-Printer -Name 'LabBad'
-          foreach ($i in 1..8) { Start-Sleep 10; Get-PrintJob -PrinterName LabBad | ForEach-Object { "$($i*10)s  $($_.Id)  $($_.JobStatus)  $($_.SubmittedTime)" } }
-          Get-ChildItem $env:SystemRoot\System32\spool\PRINTERS | Format-Table Name,Length
-          'remove:'; Get-PrintJob -PrinterName LabBad | Remove-PrintJob
-          foreach ($i in 1..6) { Start-Sleep 5; "after $($i*5)s: " + (@(Get-PrintJob -PrinterName LabBad) | ForEach-Object { $_.JobStatus }) }
-          Get-ChildItem $env:SystemRoot\System32\spool\PRINTERS | Format-Table Name,Length
+          $spool = "$env:SystemRoot\System32\spool\PRINTERS"
+          $good = 'C:\lab-out.pdf'
+          function Show($t) { "[$t] jobs: " + ((@(Get-PrintJob -PrinterName Lab) | ForEach-Object { "#$($_.Id) $($_.JobStatus)" }) -join ' ; ') + " | files: " + ((Get-ChildItem $spool | ForEach-Object Name) -join ',') + " | out: " + $(if (Test-Path $good) { (Get-Item $good).Length } else { 'none' }) }
+          function Listener([string]$mode) {
+            Start-Job -ArgumentList $mode { param($mode)
+              $l = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 9100); $l.Start()
+              while ($true) { $c = $l.AcceptTcpClient(); if ($mode -eq 'hung') { Start-Sleep 9999 }
+                $f = [IO.File]::Create('C:\lab-out.pdf'); $c.GetStream().CopyTo($f); $f.Close(); $c.Close() } } }
+          Add-PrinterPort -Name $good
+          switch ('${{ matrix.case }}') {
+            'port-moves-back' {
+              Add-PrinterPort -Name LabDead -PrinterHostAddress 192.0.2.1
+              Add-Printer -Name Lab -DriverName 'Microsoft Print To PDF' -PortName LabDead
+              'one' | Out-Printer Lab; Start-Sleep 15; Show 'stuck'
+              Set-Printer -Name Lab -PortName $good }
+            'hung-then-restarted' {
+              Add-PrinterPort -Name LabTcp -PrinterHostAddress 127.0.0.1
+              $h = Listener hung; Start-Sleep 3
+              Add-Printer -Name Lab -DriverName 'Microsoft Print To PDF' -PortName LabTcp
+              1..3000 | Out-Printer Lab; Start-Sleep 20; Show 'stuck'
+              Stop-Job $h; Remove-Job $h -Force; $null = Listener good }
+            'damaged-file' {
+              Add-Printer -Name Lab -DriverName 'Microsoft Print To PDF' -PortName $good
+              Get-CimInstance Win32_Printer -Filter "Name='Lab'" | Invoke-CimMethod -MethodName Pause | Out-Null
+              'one' | Out-Printer Lab; Start-Sleep 5; Show 'paused'
+              Stop-Service Spooler -Force
+              Get-ChildItem $spool -Filter *.SPL | ForEach-Object { [IO.File]::WriteAllBytes($_.FullName, [byte[]](1..200)) }
+              Start-Service Spooler; Start-Sleep 3
+              Get-CimInstance Win32_Printer -Filter "Name='Lab'" | Invoke-CimMethod -MethodName Resume | Out-Null }
+          }
+          Start-Sleep 5; Show 'printer is fine again'
+          'two' | Out-Printer Lab
+          foreach ($i in 1..9) { Start-Sleep 10; Show "second page, $($i*10)s" }
+          Remove-Item $good -ErrorAction SilentlyContinue
+          Get-PrintJob -PrinterName Lab | Remove-PrintJob; Start-Sleep 8; Show 'after Remove-PrintJob'
+          'three' | Out-Printer Lab; Start-Sleep 15; Show 'third page'
+          Remove-Item $good -ErrorAction SilentlyContinue
+          Stop-Service Spooler -Force; Remove-Item "$spool\*" -Force; Start-Service Spooler; Start-Sleep 3; Show 'after full clean'
+          'four' | Out-Printer Lab; Start-Sleep 15; Show 'fourth page'
