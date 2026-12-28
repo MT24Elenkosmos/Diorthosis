@@ -13,6 +13,6 @@ $proxy = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Inter
 "proxy on=$($proxy.ProxyEnable)"; "proxy script=$($proxy.AutoConfigURL)"; "proxy server=$($proxy.ProxyServer)"
 Get-Content "$env:SystemRoot\System32\drivers\etc\hosts" | ForEach-Object { ($_ -replace '#.*').Trim() } | Where-Object { $_ } | ForEach-Object { "hosts $_" }
 Get-DnsClientNrptRule | ForEach-Object { "nrpt $($_.Namespace) $($_.NameServers)" }
-Get-NetFirewallProfile | ForEach-Object { "firewall $($_.Name) $($_.Enabled) out=$($_.DefaultOutboundAction)" }
+Get-NetFirewallProfile | ForEach-Object { "firewall $($_.Name) $($_.Enabled) out=$($_.DefaultOutboundAction -replace 'NotConfigured', 'Allow')" }   # the same thing to Windows
 "firewall rules on $(@(Get-NetFirewallRule -Enabled True -Direction Outbound -Action Block).Count)"
 "zone $((Get-TimeZone).Id)"

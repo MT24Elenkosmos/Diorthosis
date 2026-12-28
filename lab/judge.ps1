@@ -1,4 +1,5 @@
 # Says what works on this machine. Knows nothing about the buttons.
+param([string[]]$Test = ('printer', 'internet', 'sound', 'clock'))
 $ErrorActionPreference = 'Stop'
 
 function Test-Printer {
@@ -15,10 +16,16 @@ function Test-Printer {
     }
     $false
 }
+function Open-Site([string]$site) {
+    # By the way Windows names for this site, and no other: that is what a browser does.
+    $way = @{}; $proxy = [Net.WebRequest]::GetSystemWebProxy().GetProxy($site)
+    if ($proxy -and $proxy.Authority -ne ([uri]$site).Authority) { $way.Proxy = $proxy }
+    (Invoke-WebRequest $site -UseBasicParsing -TimeoutSec 15 @way).StatusCode -eq 200
+}
 function Test-Internet {
     foreach ($site in 'https://www.microsoft.com', 'https://example.com', 'https://www.wikipedia.org') {
         $open = $false
-        foreach ($i in 1..2) { try { $open = (Invoke-WebRequest $site -UseBasicParsing -TimeoutSec 15).StatusCode -eq 200; break } catch { Start-Sleep 3 } }
+        foreach ($i in 1..2) { try { $open = Open-Site $site; break } catch { Start-Sleep 3 } }
         if (-not $open) { return $false }
     }
     $true
@@ -41,4 +48,6 @@ function Test-Clock {
     $null   # no time server reached: unknown
 }
 
-[pscustomobject]@{ printer = Test-Printer; internet = Test-Internet; sound = Test-Sound; clock = Test-Clock } | ConvertTo-Json -Compress
+$works = [ordered]@{}
+foreach ($name in $Test) { $works[$name] = & "Test-$name" }
+[pscustomobject]$works | ConvertTo-Json -Compress
