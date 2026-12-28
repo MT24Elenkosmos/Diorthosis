@@ -1,0 +1,19 @@
+name: Printer lab
+on:
+  workflow_dispatch:
+  push:
+    paths: ['buttons/printer/**', 'lab/printer.ps1', '.github/workflows/printer-lab.yml']
+permissions:
+  contents: read
+jobs:
+  lab:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-11-arm, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./lab/printer.ps1
+        shell: powershell
