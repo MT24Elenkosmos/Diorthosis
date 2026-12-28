@@ -69,4 +69,36 @@ Written by separate Claude agents that were told not to look at the buttons. The
 
 The author of the buttons read a list of these 16 cases by mistake (the agent's report described them) before this run. He changed nothing in the printer button because of that list. This set shows how the button did, and is then used openly to improve it. A second set, hidden for real, follows in 4b.
 
+11 faults and 5 decoys on two systems. Numbers are machines, not cases.
+
+| | Before (written without knowing the cases) | After (improved with the cases open) |
+|---|---|---|
+| Faults that software can fix, void ones left out | 15 | 15 |
+| Fixed | **3 of 15** | 13 of 15 |
+| Named, not fixed | 4 | 2 |
+| Missed: "nothing is wrong" | 4 | 0 |
+| No result: the button or the lab stopped with an error | 4 | 0 |
+| Fault that needs a person (2 machines) | named, then called healthy at the second press | named both times |
+| False alarms on decoys | 0 of 10 | 0 of 10 |
+
+**Verdict before: Fail.** The same button had fixed every fault its own author had made. That is the reason for hidden faults. The column "after" is no evidence: the author had read the cases by then.
+
+Void: printer-08 and printer-09 on both systems (the case did not take), printer-10 on Windows 11 (the print service came back by itself).
+
+Runs: [before](https://github.com/MT24Elenkosmos/Diorthosis/actions/runs/52209556375), [after](https://github.com/MT24Elenkosmos/Diorthosis/actions/runs/52211457707), [after, last machines](https://github.com/MT24Elenkosmos/Diorthosis/actions/runs/52215221602)
+
+### 4b. Safety review before the freeze
+
+A separate agent read the buttons only to look for harm. It reported 18 points. The most serious: a wrong fixed address was replaced without keeping the old one, a single closed site could be blamed on the whole computer, and "Yes to all" could approve questions nobody had read. The buttons were rewritten: they now save and put back old network settings, ask one question at a time, and Enter means No.
+
+Checked in the lab: with the answers "n" and Enter nothing changed, with "y" the repair ran. When no network gives an address, the old one is put back. In one lab run the Yes was missing by mistake: on all 18 broken machines that finished, no button changed anything.
+
+### 4c. Printing (second set), internet, sound, clock and mixed: really hidden
+
+52 cases: 36 faults and 16 decoys, on two systems, 104 machines. The author of the buttons has seen neither the cases nor the notes about them. A third agent, the keeper, checked the cases, adapted the lab to them, and wrote scoring notes that are opened only after the run.
+
+**Frozen:** the buttons of commit `d380e1f`. They are not changed until the results are written down.
+
+**One addition to the rules, before the run:** a network adapter that appears during a test does not count as Harm unless a network button was pressed. The virtual machines sometimes get a second adapter from their host. This happened in a known printing case.
+
 **Result:** not known yet.
