@@ -40,7 +40,7 @@ Run: [lab](https://github.com/MT24Elenkosmos/Diorthosis/actions/runs/52206173995
 
 Buttons for printing, internet, sound and clock. Every case gets its own new machine, on both systems. A judge that knows nothing about the buttons tests printing, web pages, sound services and clock before the fault, after it, and after the buttons. The buttons may be pressed twice, as a person would do.
 
-These 24 cases were written by the author of the buttons, so they only show that the code does what he meant. They are not evidence that it helps strangers. First run: two of the 21 cases failed or proved nothing, and the code and the lab were corrected (see below).
+These 24 cases were written by the author of the buttons, so they only show that the code does what he meant. They are not evidence that it helps strangers. First run, 21 cases: one failed on both systems (printer paused and service off), and three proved nothing on at least one system. The code and the lab were then corrected (see below).
 
 **Learned:**
 
