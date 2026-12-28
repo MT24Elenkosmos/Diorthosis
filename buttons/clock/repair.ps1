@@ -17,7 +17,7 @@ Repair-Computer "$PSScriptRoot\check.ps1" @{
                 $null = Set-Date -Adjust ([timespan]::FromMinutes(-$now.Items[0]))
                 $server = (Get-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Services\W32Time\Parameters).NtpServer
                 if (Confirm-Step "The clock is set, but Windows could not reach its time server ('$server'), so it will drift again. Use time.windows.com from now on?") {
-                    w32tm /config /manualpeerlist:time.windows.com,0x9 /syncfromflags:manual /update | Out-Null
+                    w32tm /config "/manualpeerlist:time.windows.com,0x9" /syncfromflags:manual /update | Out-Null
                 }
             }
         }
