@@ -66,6 +66,20 @@ Repair-Computer "$PSScriptRoot\check.ps1" -site $Site -fixes @{
         }
         Clear-DnsClientCache
     }
+    RouteByHand = {
+        param($prefixes)
+        # Behind one route there is often a wider one for the same site, so look again after each.
+        foreach ($i in 1..10) {
+            foreach ($prefix in $prefixes) {
+                $route = Get-NetRoute -DestinationPrefix $prefix | Select-Object -First 1
+                if (-not (Confirm-Step "Delete the route to $prefix over '$($route.InterfaceAlias)', next stop $($route.NextHop)? Write this line down if you may need it again.")) { return }
+                Remove-NetRoute -DestinationPrefix $prefix -Confirm:$false
+            }
+            $found = Get-Finding "$PSScriptRoot\check.ps1" $Site
+            if ($found.Cause -ne 'RouteByHand') { return }
+            $prefixes = $found.Items
+        }
+    }
     NameServerByHand = {
         param($names)
         foreach ($name in $names) {

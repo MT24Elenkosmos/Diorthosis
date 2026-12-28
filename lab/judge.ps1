@@ -1,6 +1,7 @@
 # Says what works on this machine. Knows nothing about the buttons.
 param([string[]]$Test = ('printer', 'internet', 'sound', 'clock'))
 $ErrorActionPreference = 'Stop'
+[Threading.Thread]::CurrentThread.CurrentCulture = 'en-US'   # www.microsoft.com refuses programs with French or Arabic formats
 
 function Test-Printer {
     $paper = 'C:\lab-paper.pdf'

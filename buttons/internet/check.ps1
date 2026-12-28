@@ -4,8 +4,15 @@ param([string]$Site)
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\..\common.ps1"
 
+# The proxy that Windows chooses for a site, by address or by script, or nothing.
+function Get-WebProxy([string]$name) {
+    $proxy = [Net.WebRequest]::GetSystemWebProxy().GetProxy("https://$name")
+    if ($proxy.Host -ne $name) { $proxy }
+}
 function Test-Web([string]$name) {
-    try { $null = Invoke-WebRequest "https://$name" -UseBasicParsing -DisableKeepAlive -TimeoutSec 10; $true }
+    $way = @{}
+    if ($proxy = Get-WebProxy $name) { $way.Proxy = $proxy }   # without this, PowerShell goes round a dead proxy script, and a browser does not
+    try { $null = Invoke-WebRequest "https://$name" -UseBasicParsing -DisableKeepAlive -TimeoutSec 10 @way; $true }
     catch {
         # An error page also means that the site answered, unless a machine in between wrote it.
         $answer = $_.Exception.Response
@@ -13,10 +20,11 @@ function Test-Web([string]$name) {
     }
 }
 
+# www.microsoft.com is not in this list: it refuses programs on French and Arabic Windows.
 $cause = 'None'
 $items = @()
 $Site  = ($Site.Trim() -replace '^\w+://').Split('/')[0]
-$names  = @(@($Site, 'www.microsoft.com', 'example.com', 'www.wikipedia.org') | Where-Object { $_ } | Select-Object -Unique)
+$names  = @(@($Site, 'example.com', 'www.wikipedia.org', 'www.google.com') | Where-Object { $_ } | Select-Object -Unique)
 $closed = @($names | Where-Object { -not (Test-Web $_) })
 $all    = $closed.Count -eq $names.Count   # one closed site says little about this computer
 
@@ -42,7 +50,7 @@ if ($closed) {
             if ($address -match '^(127\.|0\.0\.0\.0$|::1?$)' -or ($real -and $address -notin $real)) { $true; break }
         }
     })
-    $proxy = [Net.WebRequest]::GetSystemWebProxy().GetProxy("https://$($closed[0])")
+    $proxy = Get-WebProxy $closed[0]
 
     # Names: which closed sites cannot be found, and which rules send names to another server.
     $noName   = @($closed | Where-Object { -not (Resolve-DnsName $_ -Type A -ErrorAction SilentlyContinue) })
@@ -54,6 +62,11 @@ if ($closed) {
 
     # Firewall rules in use now that stop every program from reaching web pages or name servers.
     $addresses = @($closed | ForEach-Object { Resolve-DnsName $_ -ErrorAction SilentlyContinue } | ForEach-Object IPAddress)
+
+    # Routes typed in by hand or left by a VPN that lead only these addresses another way.
+    $routes = @($addresses | Where-Object { $_ -like '*.*' } | ForEach-Object { Find-NetRoute -RemoteIPAddress $_ -ErrorAction SilentlyContinue } |
+        Where-Object { $_.DestinationPrefix -and $_.DestinationPrefix -notlike '0.0.0.0/*' -and [int]$_.Protocol -eq 3 } | ForEach-Object DestinationPrefix | Select-Object -Unique)
+
     $places = @(Get-NetConnectionProfile -ErrorAction SilentlyContinue | ForEach-Object { ('Public', 'Private', 'Domain')[[int]$_.NetworkCategory] })
     $blocks = @(Get-NetFirewallRule -PolicyStore ActiveStore -Enabled True -Direction Outbound -Action Block -ErrorAction SilentlyContinue | Where-Object {
         $rule = $_; $program = $_ | Get-NetFirewallApplicationFilter; $port = $_ | Get-NetFirewallPortFilter; $to = @(($_ | Get-NetFirewallAddressFilter).RemoteAddress)
@@ -72,10 +85,11 @@ if ($closed) {
     elseif ($all -and -not $gateway -and $byHand)           { $cause = 'AddressByHand'; $items = $byHand }
     elseif ($all -and -not $route)                          { $cause = 'NoAddress' }
     elseif ($hosts)                                         { $cause = 'BlockedInHostsFile'; $items = $hosts }
-    elseif ($proxy.Host -ne $closed[0] -and -not (Test-Port $proxy.Host $proxy.Port)) { $cause = 'ProxyNotAnswering'; $items = @($proxy.Host) }
+    elseif ($proxy -and -not (Test-Port $proxy.Host $proxy.Port)) { $cause = 'ProxyNotAnswering'; $items = @($proxy.Host) }
     elseif ($ownBlocks)                                     { $cause = 'FirewallRule'; $items = $ownBlocks }
     elseif ($policies)                                      { $cause = 'NamePolicy'; $items = $policies }
     elseif ($blocks -or ($all -and $shut))                  { $cause = 'FirewallClosed' }
+    elseif ($direct -and $routes)                           { $cause = 'RouteByHand'; $items = $routes }
     elseif ($noNames -and $direct -and $dnsByHand)          { $cause = 'NameServerByHand'; $items = $dnsByHand }
     elseif ($noNames -and $direct)                          { $cause = 'NameServerNotAnswering' }
     elseif ($all -and -not $direct -and $gateway)           { $cause = 'NoInternetBehindRouter' }
@@ -96,6 +110,7 @@ $message = @{
     FirewallRule           = 'A firewall rule on this computer blocks web pages. On an office computer, ask first.'
     FirewallClosed         = 'The firewall of this computer blocks web pages, and that was set for the whole computer. The person who set it must decide, so this button changes nothing.'
     NamePolicy             = 'A rule on this computer, often left behind by a VPN, sends names to another server. On an office computer, ask first.'
+    RouteByHand            = 'A fixed route on this computer, often left behind by a VPN, sends this site another way. On an office computer, ask first.'
     NameServerByHand       = 'The name server (DNS) was typed in by hand and does not answer. On an office computer, ask first.'
     NameServerNotAnswering = 'The name server (DNS) does not answer. Restart the router. If the address of this computer was typed in by hand, check the DNS address too.'
     NoInternetBehindRouter = 'The computer reaches the network, but the network has no internet. Restart the router, then call the provider.'
