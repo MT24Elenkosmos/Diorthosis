@@ -1,3 +1,4 @@
+# known cases on the changed lab, second try
 lab/hidden/printer1/printer-01.ps1
 lab/hidden/printer1/printer-02.ps1
 lab/hidden/printer1/printer-05.ps1
