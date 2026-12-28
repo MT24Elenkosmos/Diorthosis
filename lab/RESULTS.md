@@ -20,3 +20,9 @@ Every run is written down, passed or failed.
 **Limits:** three known faults, made by the same author as the button. No real printer, no real user, no 64-bit Intel or AMD copy of Windows 11.
 
 Runs: [lab](https://github.com/MT24Elenkosmos/Diorthosis/actions/runs/52201808136), [controls](https://github.com/MT24Elenkosmos/Diorthosis/actions/runs/52203732833)
+
+## 2. Printer button again, 28 December 2026
+
+**Rule, written before the run:** the same as run 1, except that a change to the start type of BITS no longer counts. Mohammed Tahri approved this change after seeing run 1 and its control machine. Run 1 stays recorded as a fail.
+
+**Result:** not known yet.

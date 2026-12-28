@@ -25,7 +25,8 @@ function Test-Page {
 
 # Everything the button must leave as it was.
 function Get-State {
-    Get-CimInstance Win32_Service | Where-Object Name -NotLike '*_*' | Sort-Object Name | ForEach-Object { "service $($_.Name) $($_.StartMode)" }
+    # BITS is left out: Windows changes its start type by itself (see RESULTS.md, run 1).
+    Get-CimInstance Win32_Service | Where-Object { $_.Name -notlike '*_*' -and $_.Name -ne 'BITS' } | Sort-Object Name | ForEach-Object { "service $($_.Name) $($_.StartMode)" }
     "spooler $((Get-Service Spooler).Status)"
     Get-CimInstance Win32_Printer | Sort-Object Name | ForEach-Object { "printer $($_.Name) $($_.PortName) $($_.DriverName) default=$($_.Default)" }
 }
