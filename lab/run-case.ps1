@@ -39,7 +39,7 @@ foreach ($press in 1, 2) {
     foreach ($name in $said.Keys) {
         if ($said[$name].Healthy -ne $false) { continue }
         $extra = if ($name -eq 'internet') { $siteArg }
-        $out = Start-Fresh "$buttons\$name\repair.ps1" "$extra -Confirm:`$false | ConvertTo-Json -Depth 4 -Compress" | Out-String
+        $out = Start-Fresh "$buttons\$name\repair.ps1" "$extra -Yes | ConvertTo-Json -Depth 4 -Compress" | Out-String
         try { $after[$name] = (($out.Trim() -split "`n")[-1] | ConvertFrom-Json).Cause } catch { $after[$name] = 'Crash'; $log += $out }
     }
     $end = Get-Judgement

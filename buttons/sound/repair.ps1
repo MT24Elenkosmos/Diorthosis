@@ -1,15 +1,16 @@
 # Fixes what check.ps1 found. Asks before every change.
 #Requires -RunAsAdministrator
-[CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'High')]
-param()
+param([switch]$Yes)
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\..\common.ps1"
 
-$found = Get-Finding "$PSScriptRoot\check.ps1"
-if (-not $found.Healthy -and $PSCmdlet.ShouldProcess('Windows sound services', 'Turn on and start')) {
-    foreach ($name in $found.Items) {
-        Set-Service $name -StartupType Automatic
-        Start-Service $name
-    }
+$startServices = {
+    param($names)
+    if (Confirm-Step 'Give the sound services of Windows their normal settings and start them?') { foreach ($name in $names) { Repair-Service $name } }
 }
-Get-Finding "$PSScriptRoot\check.ps1"
+Repair-Computer "$PSScriptRoot\check.ps1" @{
+    ServiceStopped      = $startServices
+    ServiceDisabled     = $startServices
+    ServiceWrongAccount = $startServices
+    ServiceMissingPart  = $startServices
+}

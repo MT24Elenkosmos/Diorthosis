@@ -1,19 +1,19 @@
 # Sets the clock from the internet. Asks before every change.
 #Requires -RunAsAdministrator
-[CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'High')]
-param()
+param([switch]$Yes)
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\..\common.ps1"
 
-$found = Get-Finding "$PSScriptRoot\check.ps1"
-if ($found.Cause -eq 'ClockWrong' -and $PSCmdlet.ShouldProcess('the clock of this computer', 'Set to internet time')) {
-    if ((Get-CimInstance Win32_Service -Filter "Name='W32Time'").StartMode -eq 'Disabled') { Set-Service W32Time -StartupType Automatic }
-    Start-Service W32Time
-    w32tm /resync /force | Out-Null
-    Start-Sleep 5
+Repair-Computer "$PSScriptRoot\check.ps1" @{
+    ClockWrong = {
+        if (Confirm-Step 'Set the clock of this computer to internet time?') {
+            try { if ((Get-ServiceProblem W32Time) -ne 'None') { Repair-Service W32Time } } catch { Write-Host "The time service does not start: $($_.Exception.Message)" }
+            w32tm /resync /force | Out-Null
+            Start-Sleep 5
 
-    # When the time servers do not answer, take the time from the web.
-    $found = Get-Finding "$PSScriptRoot\check.ps1"
-    if ($found.Cause -eq 'ClockWrong') { Set-Date -Adjust ([timespan]::FromMinutes(-$found.Items[0])) | Out-Null }
+            # When the time service did not help, take the time from the web.
+            $now = Get-Finding "$PSScriptRoot\check.ps1"
+            if ($now.Cause -eq 'ClockWrong') { $null = Set-Date -Adjust ([timespan]::FromMinutes(-$now.Items[0])) }
+        }
+    }
 }
-Get-Finding "$PSScriptRoot\check.ps1"
